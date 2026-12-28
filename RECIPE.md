@@ -86,6 +86,9 @@ Unofficial, made for personal use. Tested on Windows only. AI Assisted.
   `updates`, `shared` / `setShared` (keys `shelter_v2.prefs`, `.selection`,
   `.sidebarWidth`), `openOverlay`, `setAgentOrder`, `nextCommand`, `exec`, `home`.
 - Art: none from outside. The gear is `icons/gear.svg` (6 teeth, centered on 8,8).
+  The header emblem turns while any agent works (Motion on) using `icons/gear-padded.svg`,
+  the same gear with viewBox -4..20, drawn on a 1.5x canvas and clipped back to its box.
+  That stops stray pixels at the edges of a rotated sprite. It turns once per 6000 ms.
 
 ## Watch out
 

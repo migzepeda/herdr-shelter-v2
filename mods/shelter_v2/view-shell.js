@@ -26,7 +26,18 @@ function paletteHint() {
 // Opens under the bell (top right), never at the pointer: from the status bar the
 // pointer is at the bottom edge and the popup would be squeezed. width = the window's.
 const openAlerts = (width) => openOverlay({ mod: "shelter_v2", kind: "popup", width: 360, height: 440, at: { x: Math.max(8, width - 372), y: 80 }, props: { view: "alerts" } });
-const emblem = (w, color) => svg("mods/shelter_v2/icons/gear.svg").size(w * 0.4).flex_none().text_color(color);
+// The emblem turns while any agent is working (and Motion is on); slower than the
+// 12 px state gear (2600 ms) because a big gear at the same rate looks frantic.
+// A spun sprite picks up stray pixels along its rotated square's edges, so the turning
+// gear is drawn on a 1.5x canvas (gear-padded.svg: same gear, viewBox -4..20) and
+// clipped back to the gear's box: those edges then always fall outside the clip.
+const emblem = (w, color, turning = false) => {
+  const size = w * 0.4;
+  if (!(turning && prefs().motion)) return svg("mods/shelter_v2/icons/gear.svg").size(size).flex_none().text_color(color);
+  const big = size * 1.5;
+  return div().size(size).flex_none().relative().overflow_hidden()
+    .child(svg("mods/shelter_v2/icons/gear-padded.svg").absolute().left(-(big - size) / 2).top(-(big - size) / 2).size(big).text_color(color).spin(6000));
+};
 
 // --- header ------------------------------------------------------------------
 
@@ -256,7 +267,7 @@ export const status = {
         .child(`${c.blocked} Awaiting Input`))
       .child(div().flex_1())
       .when(v.width > 900, (el) => el.child(div().absolute().left(0).right(0).top(0).bottom(0).flex().items_center().justify_center()
-        .child(emblem(90, t.accent))))
+        .child(emblem(90, t.accent, c.working > 0))))
       .child(h_flex().id("st-conn").gap(S.sm).items_center().cursor_pointer().tooltip("Machines").on_click(() => go("machines"))
         .child(icon("cloud", 18, t[conn.tone])).child(div().text_color(t.muted).child("Connected:")).child(div().text_color(t[conn.tone]).child(conn.text)))
       .child(sep())
